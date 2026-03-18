@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StyleLex">
+<title>StyleLex</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noir:#111111;
+  --chalk:#F7F6F4;
+  --linen:#E8E6E1;
+  --sand:#C4B9A8;
+  --espresso:#3D3935;
+  --white:#FFFFFF;
+  --danger:#c0392b;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--chalk);font-family:'DM Sans',sans-serif;color:var(--noir);}
+body{overflow:hidden;}
+#app{max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:var(--chalk);overflow:hidden;}
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scroll-area::-webkit-scrollbar{display:none;}
+
+/* TOPBAR */
+.topbar{padding:52px 20px 14px;display:flex;align-items:center;justify-content:space-between;background:var(--chalk);flex-shrink:0;border-bottom:1px solid var(--linen);}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;font-style:italic;color:var(--noir);}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:var(--linen);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.icon-btn svg{width:15px;height:15px;stroke:var(--espresso);fill:none;stroke-width:1.5;}
+
+/* BOTTOM NAV */
+.bnav{display:flex;padding:12px 8px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linen);background:var(--chalk);flex-shrink:0;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;border:none;background:none;}
+.ni svg{width:18px;height:18px;stroke:var(--sand);fill:none;stroke-width:1.5;}
+.ni span{font-size:8px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--sand);}
+.ni.active svg{stroke:var(--noir);}
+.ni.active span{color:var(--noir);}
+
+/* AUTH */
+#s-auth{background:var(--noir);}
+.auth-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&q=80') center/cover;opacity:0.15;}
+.auth-top{padding:72px 32px 40px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;position:relative;z-index:1;}
+.auth-logo{font-family:'DM Serif Display',serif;font-size:52px;font-style:italic;color:var(--chalk);margin-bottom:6px;line-height:1;}
+.auth-tagline{font-size:9px;font-weight:300;letter-spacing:5px;text-transform:uppercase;color:var(--sand);}
+.auth-bottom{padding:32px;background:var(--chalk);border-radius:28px 28px 0 0;position:relative;z-index:1;}
+.auth-title{font-family:'DM Serif Display',serif;font-size:22px;font-style:italic;color:var(--noir);margin-bottom:4px;}
+.auth-sub{font-size:12px;font-weight:300;color:var(--sand);margin-bottom:22px;}
+.tab-switch{display:flex;background:var(--linen);border-radius:10px;padding:3px;margin-bottom:18px;}
+.tab-sw{flex:1;padding:9px;text-align:center;font-size:10px;font-weight:300;letter-spacing:1.5px;text-transform:uppercase;color:var(--espresso);cursor:pointer;border-radius:8px;transition:all 0.2s;}
+.tab-sw.active{background:var(--noir);color:var(--chalk);}
+.form-group{margin-bottom:12px;}
+.form-label{font-size:9px;font-weight:300;letter-spacing:2.5px;text-transform:uppercase;color:var(--espresso);margin-bottom:5px;display:block;}
+.form-input{width:100%;padding:12px 16px;border:1px solid var(--linen);border-radius:10px;font-size:14px;font-weight:300;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--noir);outline:none;}
+.form-input:focus{border-color:var(--sand);}
+.auth-btn{width:100%;padding:14px;border-radius:12px;background:var(--noir);color:var(--chalk);border:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:300;letter-spacing:3px;text-transform:uppercase;cursor:pointer;margin-top:6px;}
+.auth-error{font-size:12px;color:var(--danger);margin-top:6px;display:none;}
+.auth-div{display:flex;align-items:center;gap:12px;margin:16px 0;}
+.auth-div-line{flex:1;height:1px;background:var(--linen);}
+.auth-div-txt{font-size:9px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--sand);}
+.guest-btn{width:100%;padding:12px;border-radius:12px;background:transparent;color:var(--espresso);border:1px solid var(--linen);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:300;letter-spacing:3px;text-transform:uppercase;cursor:pointer;}
+
+/* HERO */
+.hero-strip{background:var(--noir);margin:14px;border-radius:18px;overflow:hidden;position:relative;min-height:160px;}
+.hero-img{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=800&q=80') center/cover;opacity:0.35;}
+.hero-content{position:relative;z-index:1;padding:24px 22px;}
+.hero-eyebrow{font-size:8px;font-weight:300;letter-spacing:4px;text-transform:uppercase;color:var(--sand);margin-bottom:8px;}
+.hero-headline{font-family:'DM Serif Display',serif;font-size:26px;font-style:italic;color:var(--chalk);line-height:1.2;margin-bottom:10px;}
+.hero-sub{font-size:10px;font-weight:300;letter-spacing:1px;color:var(--sand);margin-bottom:14px;line-height:1.6;}
+.hero-cta{display:inline-block;font-size:9px;font-weight:300;letter-spacing:3px;text-transform:uppercase;color:var(--chalk);border-bottom:1px solid var(--sand);padding-bottom:2px;cursor:pointer;}
+
+/* CATEGORY STRIP */
+.cat-strip{display:flex;gap:8px;padding:14px 14px 6px;overflow-x:auto;scrollbar-width:none;}
+.cat-strip::-webkit-scrollbar{display:none;}
+.cat-card{flex-shrink:0;width:88px;border-radius:12px;overflow:hidden;cursor:pointer;position:relative;}
+.cat-card img{width:88px;height:110px;object-fit:cover;display:block;filter:brightness(0.65);}
+.cat-card-label{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:8px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--chalk);}
+.cat-card.active-cat .cat-card-label{color:#fff;font-weight:400;}
+.cat-card.active-cat img{filter:brightness(0.5);}
+.cat-card-ring{position:absolute;inset:0;border-radius:12px;border:2px solid transparent;transition:border-color 0.2s;}
+.cat-card.active-cat .cat-card-ring{border-color:var(--chalk);}
+
+/* FILTER PILLS */
+.filter-row{display:flex;gap:6px;padding:10px 14px 14px;overflow-x:auto;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.pill{padding:6px 15px;border-radius:20px;font-size:9px;font-weight:300;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;cursor:pointer;border:1px solid var(--linen);background:var(--chalk);color:var(--espresso);transition:all 0.2s;flex-shrink:0;}
+.pill.active{background:var(--noir);color:var(--chalk);border-color:var(--noir);}
+
+.sec-row{display:flex;align-items:center;justify-content:space-between;padding:0 14px 12px;}
+.sec-label{font-size:9px;font-weight:300;letter-spacing:3px;text-transform:uppercase;color:var(--espresso);}
+.sec-count{font-size:9px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--sand);}
+
+/* OUTFIT GRID */
+.outfit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 28px;}
+.outfit-card{border-radius:14px;overflow:hidden;cursor:pointer;background:var(--white);border:1px solid var(--linen);transition:transform 0.15s;}
+.outfit-card:active{transform:scale(0.97);}
+.outfit-img{width:100%;aspect-ratio:3/4;position:relative;overflow:hidden;background:var(--linen);}
+.outfit-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;}
+.outfit-card:hover .outfit-img img{transform:scale(1.03);}
+.outfit-tag-badge{position:absolute;top:10px;left:10px;background:rgba(247,246,244,0.93);font-size:7px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--espresso);padding:4px 9px;border-radius:10px;}
+.save-heart{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(247,246,244,0.93);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.save-heart svg{width:13px;height:13px;stroke:var(--espresso);fill:none;stroke-width:1.5;}
+.save-heart.saved svg{fill:var(--espresso);}
+.new-badge{position:absolute;bottom:10px;left:10px;background:var(--noir);font-size:7px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--chalk);padding:4px 9px;border-radius:10px;}
+.outfit-info{padding:12px 12px 14px;}
+.outfit-name{font-family:'DM Serif Display',serif;font-size:14px;color:var(--noir);margin-bottom:2px;line-height:1.2;}
+.outfit-brand{font-size:9px;font-weight:300;letter-spacing:1px;color:var(--sand);margin-bottom:3px;}
+.outfit-price{font-size:10px;font-weight:400;color:var(--espresso);}
+
+/* DETAIL */
+.detail-img-wrap{width:100%;height:340px;position:relative;overflow:hidden;background:var(--linen);flex-shrink:0;}
+.detail-img-wrap img{width:100%;height:100%;object-fit:cover;object-position:top;}
+.back-circle{position:absolute;top:54px;left:16px;width:36px;height:36px;border-radius:50%;background:rgba(247,246,244,0.92);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.back-circle svg{width:15px;height:15px;stroke:var(--noir);fill:none;stroke-width:1.5;}
+.save-circle{position:absolute;top:54px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(247,246,244,0.92);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.save-circle svg{width:15px;height:15px;stroke:var(--noir);fill:none;stroke-width:1.5;}
+.save-circle.saved svg{fill:var(--noir);}
+.detail-body{padding:22px 20px 0;}
+.detail-eyebrow{font-size:8px;font-weight:300;letter-spacing:3px;text-transform:uppercase;color:var(--sand);margin-bottom:6px;}
+.detail-title{font-family:'DM Serif Display',serif;font-size:28px;font-style:italic;color:var(--noir);line-height:1.1;margin-bottom:4px;}
+.detail-context{font-size:11px;font-weight:300;color:var(--espresso);margin-bottom:6px;letter-spacing:0.3px;}
+.detail-total{font-size:11px;font-weight:300;color:var(--sand);margin-bottom:20px;}
+.pieces-label{font-size:9px;font-weight:300;letter-spacing:3px;text-transform:uppercase;color:var(--espresso);margin-bottom:12px;}
+.piece-row{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--linen);}
+.piece-row:last-child{border-bottom:none;}
+.piece-img{width:48px;height:48px;border-radius:10px;overflow:hidden;background:var(--linen);flex-shrink:0;}
+.piece-img img{width:100%;height:100%;object-fit:cover;}
+.piece-meta{flex:1;}
+.piece-name{font-size:13px;font-weight:300;color:var(--noir);}
+.piece-brand{font-size:10px;font-weight:200;letter-spacing:1px;color:var(--sand);}
+.piece-price{font-size:12px;font-weight:400;color:var(--espresso);}
+.shop-btn{padding:7px 14px;border-radius:20px;background:var(--noir);color:var(--chalk);border:none;font-size:9px;font-weight:300;letter-spacing:2px;text-transform:uppercase;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;}
+.detail-cta-strip{padding:18px 20px 24px;display:flex;gap:10px;flex-shrink:0;}
+.cta-primary{flex:1;padding:14px;border-radius:12px;background:var(--noir);color:var(--chalk);border:none;font-family:'DM Sans',sans-serif;font-size:9px;font-weight:300;letter-spacing:3px;text-transform:uppercase;cursor:pointer;}
+.cta-secondary{padding:14px 16px;border-radius:12px;background:transparent;color:var(--espresso);border:1px solid var(--linen);font-family:'DM Sans',sans-serif;font-size:9px;font-weight:300;letter-spacing:2px;text-transform:uppercase;cursor:pointer;}
+
+/* AI */
+.ai-header{padding:52px 20px 16px;border-bottom:1px solid var(--linen);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ai-title{font-family:'DM Serif Display',serif;font-size:22px;font-style:italic;color:var(--noir);}
+.ai-sub{font-size:8px;font-weight:300;letter-spacing:3px;text-transform:uppercase;color:var(--sand);margin-top:3px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.chat-msgs::-webkit-scrollbar{display:none;}
+.msg{max-width:84%;}
+.msg.ai{align-self:flex-start;}
+.msg.user{align-self:flex-end;}
+.bubble{padding:12px 15px;font-size:13px;font-weight:300;line-height:1.6;}
+.msg.ai .bubble{background:var(--linen);color:var(--noir);border-radius:4px 14px 14px 14px;}
+.msg.user .bubble{background:var(--noir);color:var(--chalk);border-radius:14px 4px 14px 14px;}
+.msg-time{font-size:8px;font-weight:300;letter-spacing:1px;color:var(--sand);margin-top:4px;padding:0 4px;}
+.msg.user .msg-time{text-align:right;}
+.quick-row{display:flex;gap:6px;padding:8px 14px 10px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.quick-row::-webkit-scrollbar{display:none;}
+.qpill{padding:7px 13px;border-radius:20px;font-size:9px;font-weight:300;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;cursor:pointer;border:1px solid var(--linen);background:var(--chalk);color:var(--espresso);flex-shrink:0;}
+.chat-input-row{display:flex;gap:10px;align-items:center;padding:12px 14px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linen);flex-shrink:0;}
+.chat-input{flex:1;padding:12px 16px;border-radius:24px;border:1px solid var(--linen);font-size:14px;font-weight:300;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--noir);outline:none;}
+.send-btn{width:42px;height:42px;border-radius:50%;background:var(--noir);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.send-btn svg{width:14px;height:14px;stroke:var(--chalk);fill:none;stroke-width:1.5;}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--sand);margin:0 2px;animation:blink 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* SAVED */
+.saved-header{padding:52px 20px 16px;border-bottom:1px solid var(--linen);flex-shrink:0;}
+.saved-title{font-family:'DM Serif Display',serif;font-size:28px;font-style:italic;color:var(--noir);}
+.saved-sub{font-size:9px;font-weight:300;letter-spacing:3px;text-transform:uppercase;color:var(--sand);margin-top:4px;}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 32px;gap:14px;text-align:center;}
+.empty-text{font-family:'DM Serif Display',serif;font-size:22px;font-style:italic;color:var(--espresso);}
+.empty-sub{font-size:12px;font-weight:300;color:var(--sand);}
+
+/* PROFILE */
+.profile-header{padding:52px 20px 24px;background:var(--noir);flex-shrink:0;position:relative;overflow:hidden;}
+.profile-header-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80') center/cover;opacity:0.1;}
+.profile-inner{position:relative;z-index:1;}
+.profile-avatar{width:60px;height:60px;border-radius:50%;background:var(--espresso);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:22px;font-style:italic;color:var(--chalk);margin-bottom:12px;}
+.profile-name{font-family:'DM Serif Display',serif;font-size:22px;font-style:italic;color:var(--chalk);}
+.profile-email{font-size:11px;font-weight:300;color:var(--sand);margin-top:3px;}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--linen);flex-shrink:0;}
+.stat-box{background:var(--chalk);padding:16px;text-align:center;}
+.stat-num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--noir);}
+.stat-label{font-size:8px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--sand);margin-top:2px;}
+.menu-item{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--linen);cursor:pointer;}
+.menu-item-left{display:flex;align-items:center;gap:13px;}
+.menu-icon{width:34px;height:34px;background:var(--linen);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.menu-icon svg{width:15px;height:15px;stroke:var(--espresso);fill:none;stroke-width:1.5;}
+.menu-label{font-size:13px;font-weight:300;color:var(--noir);}
+.menu-arrow svg{width:14px;height:14px;stroke:var(--sand);fill:none;stroke-width:1.5;}
+.logout-btn{margin:20px;width:calc(100% - 40px);padding:13px;border-radius:12px;background:transparent;color:var(--espresso);border:1px solid var(--linen);font-family:'DM Sans',sans-serif;font-size:9px;font-weight:300;letter-spacing:3px;text-transform:uppercase;cursor:pointer;}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--noir);color:var(--chalk);padding:12px 20px;border-radius:24px;font-size:12px;font-weight:300;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- AUTH -->
+<div class="screen active" id="s-auth" style="background:var(--noir);position:relative;">
+  <div class="auth-bg"></div>
+  <div class="auth-top">
+    <div class="auth-logo">StyleLex</div>
+    <div class="auth-tagline">For women who lead.</div>
+  </div>
+  <div class="auth-bottom">
+    <div class="auth-title">Welcome back.</div>
+    <div class="auth-sub" id="auth-sub">Sign in to your account</div>
+    <div class="tab-switch">
+      <div class="tab-sw active" onclick="authTab('login')">Sign In</div>
+      <div class="tab-sw" onclick="authTab('register')">Create Account</div>
+    </div>
+    <div class="form-group" id="name-group" style="display:none;">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" id="inp-name" type="text" placeholder="Your name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="inp-email" type="email" placeholder="name@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="inp-pw" type="password" placeholder="••••••••">
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+    <button class="auth-btn" id="auth-submit" onclick="doAuth()">Sign In</button>
+    <div class="auth-div"><div class="auth-div-line"></div><div class="auth-div-txt">or</div><div class="auth-div-line"></div></div>
+    <button class="guest-btn" onclick="guestLogin()">Continue as Guest</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="s-home">
+  <div class="topbar">
+    <div class="logo">StyleLex</div>
+    <button class="icon-btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+  </div>
+  <div class="scroll-area">
+    <div class="hero-strip">
+      <div class="hero-img"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">Curated for ambition</div>
+        <div class="hero-headline">Dress with<br>precision.</div>
+        <div class="hero-sub">For lawyers, consultants, bankers<br>and women in demanding roles.</div>
+        <div class="hero-cta" onclick="goNav('s-ai')">Talk to your stylist →</div>
+      </div>
+    </div>
+
+    <!-- CATEGORY IMAGES -->
+    <div class="cat-strip" id="cat-strip">
+      <div class="cat-card active-cat" onclick="filterCat('All',this)">
+        <img src="https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=200&q=70" alt="All">
+        <div class="cat-card-ring"></div>
+        <div class="cat-card-label">All</div>
+      </div>
+      <div class="cat-card" onclick="filterCat('Courtroom',this)">
+        <img src="https://images.unsplash.com/photo-1521577352947-9bb58764b69a?w=200&q=70" alt="Courtroom">
+        <div class="cat-card-ring"></div>
+        <div class="cat-card-label">Courtroom</div>
+      </div>
+      <div class="cat-card" onclick="filterCat('Board',this)">
+        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&q=70" alt="Board">
+        <div class="cat-card-ring"></div>
+        <div class="cat-card-label">Boardroom</div>
+      </div>
+      <div class="cat-card" onclick="filterCat('Client',this)">
+        <img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=200&q=70" alt="Client">
+        <div class="cat-card-ring"></div>
+        <div class="cat-card-label">Client</div>
+      </div>
+      <div class="cat-card" onclick="filterCat('Event',this)">
+        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=200&q=70" alt="Event">
+        <div class="cat-card-ring"></div>
+        <div class="cat-card-label">Event</div>
+      </div>
+      <div class="cat-card" onclick="filterCat('Travel',this)">
+        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=200&q=70" alt="Travel">
+        <div class="cat-card-ring"></div>
+        <div class="cat-card-label">Travel</div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="pill active" onclick="filterO('All',this)">All</div>
+      <div class="pill" onclick="filterO('Courtroom',this)">Courtroom</div>
+      <div class="pill" onclick="filterO('Board',this)">Boardroom</div>
+      <div class="pill" onclick="filterO('Client',this)">Client Meeting</div>
+      <div class="pill" onclick="filterO('Event',this)">Event</div>
+      <div class="pill" onclick="filterO('Travel',this)">Travel</div>
+      <div class="pill" onclick="filterO('Friday',this)">Casual Friday</div>
+    </div>
+
+    <div class="sec-row">
+      <div class="sec-label">Curated Looks</div>
+      <div class="sec-count" id="count-label"></div>
+    </div>
+    <div class="outfit-grid" id="outfit-grid"></div>
+  </div>
+  <div class="bnav">
+    <button class="ni active" onclick="goNav('s-home')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Looks</span></button>
+    <button class="ni" onclick="goNav('s-ai')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Stylist</span></button>
+    <button class="ni" onclick="goNav('s-saved')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Saved</span></button>
+    <button class="ni" onclick="goNav('s-profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="screen" id="s-detail">
+  <div class="scroll-area">
+    <div class="detail-img-wrap" id="d-img-wrap">
+      <button class="back-circle" onclick="goBack()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="save-circle" id="d-save-btn" onclick="toggleDetailSave()"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-eyebrow" id="d-occ"></div>
+      <div class="detail-title" id="d-title"></div>
+      <div class="detail-context" id="d-context"></div>
+      <div class="detail-total" id="d-total"></div>
+      <div class="pieces-label">Shop the Look</div>
+      <div id="d-pieces"></div>
+    </div>
+    <div class="detail-cta-strip">
+      <button class="cta-primary" onclick="goNav('s-ai')">Get AI Styling Advice →</button>
+      <button class="cta-secondary" onclick="shareOutfit()">Share</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI -->
+<div class="screen" id="s-ai">
+  <div class="ai-header">
+    <div><div class="ai-title">Your Stylist</div><div class="ai-sub">For high-stakes dressing</div></div>
+    <button class="icon-btn" onclick="clearChat()"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.16"/></svg></button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="quick-row">
+    <div class="qpill" onclick="quickAsk('I have a courtroom hearing tomorrow')">Courtroom</div>
+    <div class="qpill" onclick="quickAsk('Board presentation next week')">Boardroom</div>
+    <div class="qpill" onclick="quickAsk('Important client meeting')">Client Meeting</div>
+    <div class="qpill" onclick="quickAsk('Work event this evening')">Evening Event</div>
+    <div class="qpill" onclick="quickAsk('Business travel outfit')">Travel</div>
+    <div class="qpill" onclick="quickAsk('Casual Friday at the office')">Casual Friday</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-in" placeholder="Describe your occasion..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="send-btn" onclick="sendMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- SAVED -->
+<div class="screen" id="s-saved">
+  <div class="saved-header">
+    <div class="saved-title">Saved Looks</div>
+    <div class="saved-sub" id="saved-count">0 looks saved</div>
+  </div>
+  <div class="scroll-area"><div id="saved-content"></div></div>
+  <div class="bnav">
+    <button class="ni" onclick="goNav('s-home')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Looks</span></button>
+    <button class="ni" onclick="goNav('s-ai')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Stylist</span></button>
+    <button class="ni active"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Saved</span></button>
+    <button class="ni" onclick="goNav('s-profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="screen" id="s-profile">
+  <div class="profile-header">
+    <div class="profile-header-bg"></div>
+    <div class="profile-inner">
+      <div class="profile-avatar" id="prof-avatar">SL</div>
+      <div class="profile-name" id="prof-name">StyleLex</div>
+      <div class="profile-email" id="prof-email"></div>
+    </div>
+  </div>
+  <div class="profile-stats">
+    <div class="stat-box"><div class="stat-num" id="stat-saved">0</div><div class="stat-label">Saved</div></div>
+    <div class="stat-box"><div class="stat-num">12</div><div class="stat-label">Looks</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-chats">0</div><div class="stat-label">Chats</div></div>
+  </div>
+  <div class="scroll-area">
+    <div class="menu-item"><div class="menu-item-left"><div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="menu-label">Edit Profile</div></div><div class="menu-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+    <div class="menu-item"><div class="menu-item-left"><div class="menu-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div><div class="menu-label">Style Preferences</div></div><div class="menu-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+    <div class="menu-item"><div class="menu-item-left"><div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="menu-label">Privacy & Data</div></div><div class="menu-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="goNav('s-home')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Looks</span></button>
+    <button class="ni" onclick="goNav('s-ai')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Stylist</span></button>
+    <button class="ni" onclick="goNav('s-saved')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Saved</span></button>
+    <button class="ni active"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+var outfits=[
+  {id:0,tag:'Courtroom',isNew:false,
+   img:'https://images.unsplash.com/photo-1521577352947-9bb58764b69a?w=400&q=80',
+   name:'The Verdict',brand:'MaxMara · Boss · Stuart Weitzman',
+   occ:'Courtroom · Hearing · Tribunal',
+   context:'Commanding authority without distracting from your arguments.',
+   total:'Total Look · CHF 1\'314',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Double-Breasted Blazer',b:'MaxMara',p:'CHF 780',link:'https://www.maxmara.com'},
+     {img:'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=100&q=70',n:'High-Waist Wool Trousers',b:'Boss',p:'CHF 289',link:'https://www.hugoboss.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Pointed Leather Pumps',b:'Stuart Weitzman',p:'CHF 345',link:'https://www.stuartweitzman.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'East/West Mini Tote',b:'Strathberry',p:'CHF 395',link:'https://www.strathberry.com'}
+   ]},
+  {id:1,tag:'Board',isNew:true,
+   img:'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80',
+   name:'The Executive',brand:'Theory · Reiss · Polène',
+   occ:'Boardroom · Presentation · Management',
+   context:'Polished, structured, and undeniably in charge.',
+   total:'Total Look · CHF 1\'024',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Tailored Wool Blazer',b:'Theory',p:'CHF 495',link:'https://www.theory.com'},
+     {img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=100&q=70',n:'Pencil Skirt Ivory',b:'Reiss',p:'CHF 195',link:'https://www.reiss.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'Numéro Un Tote',b:'Polène',p:'CHF 245',link:'https://polene-paris.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Block Heel Pumps',b:'Boss',p:'CHF 289',link:'https://www.hugoboss.com'}
+   ]},
+  {id:2,tag:'Client',isNew:false,
+   img:'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&q=80',
+   name:'The Counsel',brand:'COS · Arket · Strathberry',
+   occ:'Client Meeting · First Impression',
+   context:'Approachable authority. Warm, sharp, trustworthy.',
+   total:'Total Look · CHF 843',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Longcoat Camel',b:'Arket',p:'CHF 299',link:'https://www.arket.com'},
+     {img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100&q=70',n:'Silk Camisole Cream',b:'COS',p:'CHF 99',link:'https://www.cos.com'},
+     {img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=100&q=70',n:'Slim Trousers Camel',b:'COS',p:'CHF 135',link:'https://www.cos.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'Mini Tote Black',b:'Strathberry',p:'CHF 310',link:'https://www.strathberry.com'}
+   ]},
+  {id:3,tag:'Board',isNew:false,
+   img:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400&q=80',
+   name:'Minimal Power',brand:'The Row · Common Projects',
+   occ:'Senior Leadership · Strategy',
+   context:'When you need zero noise and total confidence.',
+   total:'Total Look · CHF 2\'050',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Cashmere Turtleneck',b:'The Row',p:'CHF 890',link:'https://www.therow.com'},
+     {img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=100&q=70',n:'Wide Leg Trousers',b:'The Row',p:'CHF 750',link:'https://www.therow.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Achilles Low White',b:'Common Projects',p:'CHF 410',link:'https://www.commonprojects.com'}
+   ]},
+  {id:4,tag:'Event',isNew:true,
+   img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&q=80',
+   name:'After Verdict',brand:'Self-Portrait · Swarovski',
+   occ:'Firm Event · Gala · Vernissage',
+   context:'Feminine authority. Never overdressed, never forgettable.',
+   total:'Total Look · CHF 634',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100&q=70',n:'Guipure Lace Midi Dress',b:'Self-Portrait',p:'CHF 450',link:'https://self-portrait-studio.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Crystal Drop Earrings',b:'Swarovski',p:'CHF 129',link:'https://www.swarovski.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'Mini Clutch',b:'Rotate',p:'CHF 265',link:'https://rotatebirgerchristensen.com'}
+   ]},
+  {id:5,tag:'Courtroom',isNew:false,
+   img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400&q=80',
+   name:'Dark Authority',brand:'Theory · Boss',
+   occ:'High-Stakes Trial · Key Hearing',
+   context:'Navy signals intellect and control. The Swiss standard.',
+   total:'Total Look · CHF 984',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Structured Blazer Navy',b:'Theory',p:'CHF 495',link:'https://www.theory.com'},
+     {img:'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=100&q=70',n:'Slim Trousers Navy',b:'Theory',p:'CHF 280',link:'https://www.theory.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Pointed Pumps Navy',b:'Boss',p:'CHF 209',link:'https://www.hugoboss.com'}
+   ]},
+  {id:6,tag:'Travel',isNew:true,
+   img:'https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400&q=80',
+   name:'In Transit',brand:'COS · Toteme · Veja',
+   occ:'Business Travel · Airport · International',
+   context:'Arrives polished. Comfortable for 6-hour flights.',
+   total:'Total Look · CHF 659',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Wide Leg Trousers',b:'COS',p:'CHF 119',link:'https://www.cos.com'},
+     {img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100&q=70',n:'Cashmere Turtleneck Oat',b:'Toteme',p:'CHF 290',link:'https://toteme-studio.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Campo Sneaker White',b:'Veja',p:'CHF 160',link:'https://www.veja-store.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'Carry-On Bag Black',b:'Polène',p:'CHF 290',link:'https://polene-paris.com'}
+   ]},
+  {id:7,tag:'Friday',isNew:false,
+   img:'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=400&q=80',
+   name:'Sharp Casual',brand:'Aritzia · A.P.C. · Veja',
+   occ:'Casual Friday · Off-Site · Creative',
+   context:'Still sharp. Just breathing a little.',
+   total:'Total Look · CHF 478',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=100&q=70',n:'Effortless Pant Black',b:'Aritzia',p:'CHF 148',link:'https://www.aritzia.com'},
+     {img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100&q=70',n:'Breton Stripe Tee',b:'A.P.C.',p:'CHF 130',link:'https://www.apc.fr'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Campo Sneaker White',b:'Veja',p:'CHF 160',link:'https://www.veja-store.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'Half Moon Bag Beige',b:'Polène',p:'CHF 130',link:'https://polene-paris.com'}
+   ]},
+  {id:8,tag:'Event',isNew:false,
+   img:'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=400&q=80',
+   name:'Kronenhalle',brand:'Zimmermann · Jimmy Choo',
+   occ:'Fine Dining · Award Ceremony',
+   context:'For the evenings that actually matter.',
+   total:'Total Look · CHF 1\'285',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100&q=70',n:'Floral Midi Dress',b:'Zimmermann',p:'CHF 895',link:'https://www.zimmermannwear.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Block Heel Sandal',b:'Jimmy Choo',p:'CHF 390',link:'https://www.jimmychoo.com'}
+   ]},
+  {id:9,tag:'Client',isNew:true,
+   img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
+   name:'First Chair',brand:'Cos · Bottega Veneta',
+   occ:'Key Pitch · New Client · UBS Meeting',
+   context:'Quiet luxury. The Bottega bag does the talking.',
+   total:'Total Look · CHF 1\'098',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Structured Blazer Ivory',b:'COS',p:'CHF 189',link:'https://www.cos.com'},
+     {img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=100&q=70',n:'Silk Midi Skirt',b:'COS',p:'CHF 149',link:'https://www.cos.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'Jodie Mini Bag',b:'Bottega Veneta',p:'CHF 760',link:'https://www.bottegaveneta.com'}
+   ]},
+  {id:10,tag:'Board',isNew:false,
+   img:'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=400&q=80',
+   name:'Grey Matter',brand:'Max Mara · Toteme',
+   occ:'Internal Strategy · Senior Meeting',
+   context:'Grey communicates neutrality and intellect. Use it deliberately.',
+   total:'Total Look · CHF 1\'275',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Wool Blazer Mid-Grey',b:'MaxMara',p:'CHF 680',link:'https://www.maxmara.com'},
+     {img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=100&q=70',n:'Straight Trousers Grey',b:'Toteme',p:'CHF 295',link:'https://toteme-studio.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Ballet Flat Black',b:'Repetto',p:'CHF 225',link:'https://www.repetto.com'},
+     {img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=70',n:'Soft Leather Tote',b:'Polène',p:'CHF 375',link:'https://polene-paris.com'}
+   ]},
+  {id:11,tag:'Travel',isNew:false,
+   img:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=400&q=80',
+   name:'Zürich–London',brand:'Reiss · Toteme · Common Projects',
+   occ:'International Business · Conference',
+   context:'From Kloten to Canary Wharf without a wardrobe change.',
+   total:'Total Look · CHF 1\'070',
+   pieces:[
+     {img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4f3b?w=100&q=70',n:'Tailored Coat Black',b:'Reiss',p:'CHF 495',link:'https://www.reiss.com'},
+     {img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=100&q=70',n:'Straight Leg Trousers',b:'Toteme',p:'CHF 255',link:'https://toteme-studio.com'},
+     {img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=100&q=70',n:'Achilles Leather',b:'Common Projects',p:'CHF 410',link:'https://www.commonprojects.com'}
+   ]},
+];
+
+var state={user:null,saved:new Set(),chatCount:0,curFilter:'All',prevScreen:'s-home',detailId:null};
+
+/* AUTH */
+var authMode='login';
+function authTab(m){
+  authMode=m;
+  document.querySelectorAll('.tab-sw').forEach(function(t,i){t.classList.toggle('active',(m==='login'&&i===0)||(m==='register'&&i===1));});
+  document.getElementById('name-group').style.display=m==='register'?'block':'none';
+  document.getElementById('auth-sub').textContent=m==='login'?'Sign in to your account':'Create your account';
+  document.getElementById('auth-submit').textContent=m==='login'?'Sign In':'Create Account';
+}
+function doAuth(){
+  var email=document.getElementById('inp-email').value.trim();
+  var pw=document.getElementById('inp-pw').value;
+  var name=document.getElementById('inp-name').value.trim();
+  var err=document.getElementById('auth-error');
+  err.style.display='none';
+  if(!email||!pw){err.textContent='Please fill in all fields.';err.style.display='block';return;}
+  if(pw.length<6){err.textContent='Password must be at least 6 characters.';err.style.display='block';return;}
+  var users=JSON.parse(localStorage.getItem('sl_users')||'{}');
+  if(authMode==='login'){
+    if(!users[email]||users[email].pw!==pw){err.textContent='Incorrect email or password.';err.style.display='block';return;}
+    loginUser({email:email,name:users[email].name});
+  } else {
+    if(!name){err.textContent='Please enter your name.';err.style.display='block';return;}
+    users[email]={pw:pw,name:name};
+    localStorage.setItem('sl_users',JSON.stringify(users));
+    loginUser({email:email,name:name});
+  }
+}
+function guestLogin(){loginUser({email:'',name:'Guest'});}
+function loginUser(u){
+  state.user=u;
+  state.saved=new Set(JSON.parse(localStorage.getItem('sl_saved_'+(u.email||'guest'))||'[]'));
+  updateProfile();initChat();renderGrid('All');showScreen('s-home');
+}
+function logout(){
+  localStorage.setItem('sl_saved_'+(state.user.email||'guest'),JSON.stringify([...state.saved]));
+  state={user:null,saved:new Set(),chatCount:0,curFilter:'All',prevScreen:'s-home',detailId:null};
+  showScreen('s-auth');
+}
+
+/* NAV */
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');}
+function goNav(id){
+  state.prevScreen=state.prevScreen||'s-home';
+  if(id==='s-saved')renderSaved();
+  if(id==='s-profile')updateProfileStats();
+  showScreen(id);
+  var map={'s-home':0,'s-ai':1,'s-saved':2,'s-profile':3};
+  document.querySelectorAll('.ni').forEach(function(n,i){n.classList.toggle('active',i%4===map[id]);});
+}
+function goBack(){showScreen(state.prevScreen||'s-home');}
+
+/* GRID */
+function renderGrid(f){
+  state.curFilter=f;
+  var list=f==='All'?outfits:outfits.filter(function(o){return o.tag===f;});
+  document.getElementById('count-label').textContent=list.length+' looks';
+  document.getElementById('outfit-grid').innerHTML=list.map(function(o){
+    var sv=state.saved.has(o.id);
+    return '<div class="outfit-card" onclick="showDetail('+o.id+')">'
+      +'<div class="outfit-img">'
+      +'<img src="'+o.img+'" alt="'+o.name+'" loading="lazy">'
+      +'<div class="outfit-tag-badge">'+o.tag+'</div>'
+      +(o.isNew?'<div class="new-badge">New</div>':'')
+      +'<button class="save-heart'+(sv?' saved':'')+'" onclick="event.stopPropagation();toggleSave('+o.id+')">'
+      +'<svg viewBox="0 0 24 24" width="13" height="13" fill="'+(sv?'var(--espresso)':'none')+'" stroke="var(--espresso)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+      +'</button></div>'
+      +'<div class="outfit-info"><div class="outfit-name">'+o.name+'</div><div class="outfit-brand">'+o.brand+'</div><div class="outfit-price">'+o.total.split('·')[1].trim()+'</div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function filterCat(f,el){
+  document.querySelectorAll('.cat-card').forEach(function(c){c.classList.remove('active-cat');});
+  el.classList.add('active-cat');
+  document.querySelectorAll('.pill').forEach(function(p){p.classList.toggle('active',p.textContent.trim().split(' ')[0]===f||f==='All'&&p.textContent==='All');});
+  renderGrid(f);
+}
+function filterO(f,el){
+  document.querySelectorAll('.pill').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  document.querySelectorAll('.cat-card').forEach(function(c,i){
+    var labels=['All','Courtroom','Board','Client','Event','Travel'];
+    c.classList.toggle('active-cat',labels[i]===f||(f==='Friday'&&i===0));
+  });
+  renderGrid(f);
+}
+
+/* DETAIL */
+function showDetail(id){
+  state.detailId=id;state.prevScreen='s-home';
+  var o=outfits.find(function(x){return x.id===id;});
+  var wrap=document.getElementById('d-img-wrap');
+  wrap.innerHTML='<button class="back-circle" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke="var(--noir)" stroke-width="1.5"><polyline points="15 18 9 12 15 6"/></svg></button>'
+    +'<button class="save-circle'+(state.saved.has(id)?' saved':'')+'" id="d-save-btn" onclick="toggleDetailSave()"><svg viewBox="0 0 24 24" fill="'+(state.saved.has(id)?'var(--noir)':'none')+'" stroke="var(--noir)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>'
+    +'<img src="'+o.img+'" style="width:100%;height:100%;object-fit:cover;object-position:top;" alt="'+o.name+'">';
+  document.getElementById('d-occ').textContent=o.occ;
+  document.getElementById('d-title').textContent=o.name;
+  document.getElementById('d-context').textContent=o.context;
+  document.getElementById('d-total').textContent=o.total;
+  document.getElementById('d-pieces').innerHTML=o.pieces.map(function(p){
+    return '<div class="piece-row">'
+      +'<div class="piece-img"><img src="'+p.img+'" alt="'+p.n+'" loading="lazy"></div>'
+      +'<div class="piece-meta"><div class="piece-name">'+p.n+'</div><div class="piece-brand">'+p.b+'</div></div>'
+      +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">'
+      +'<div class="piece-price">'+p.p+'</div>'
+      +'<a class="shop-btn" href="'+p.link+'" target="_blank" rel="noopener">Shop →</a>'
+      +'</div></div>';
+  }).join('');
+  showScreen('s-detail');
+}
+function toggleSave(id){
+  if(state.saved.has(id)){state.saved.delete(id);showToast('Removed');}
+  else{state.saved.add(id);showToast('Saved');}
+  localStorage.setItem('sl_saved_'+(state.user&&state.user.email||'guest'),JSON.stringify([...state.saved]));
+  renderGrid(state.curFilter);
+}
+function toggleDetailSave(){toggleSave(state.detailId);}
+function shareOutfit(){
+  if(navigator.share){navigator.share({title:'StyleLex',text:'Check out this look on StyleLex',url:window.location.href});}
+  else{showToast('Link copied!');}
+}
+
+/* SAVED */
+function renderSaved(){
+  var sv=[...state.saved];
+  document.getElementById('saved-count').textContent=sv.length+' look'+(sv.length!==1?'s':'')+' saved';
+  if(!sv.length){
+    document.getElementById('saved-content').innerHTML='<div class="empty-state"><div class="empty-text">Nothing saved yet.</div><div class="empty-sub">Tap the heart on any look to save it here.</div></div>';
+    return;
+  }
+  var list=outfits.filter(function(o){return state.saved.has(o.id);});
+  document.getElementById('saved-content').innerHTML='<div class="outfit-grid" style="padding-top:16px;">'+list.map(function(o){
+    return '<div class="outfit-card" onclick="showDetail('+o.id+')">'
+      +'<div class="outfit-img"><img src="'+o.img+'" alt="'+o.name+'" loading="lazy">'
+      +'<div class="outfit-tag-badge">'+o.tag+'</div></div>'
+      +'<div class="outfit-info"><div class="outfit-name">'+o.name+'</div><div class="outfit-brand">'+o.brand+'</div></div>'
+      +'</div>';
+  }).join('')+'</div>';
+}
+
+/* PROFILE */
+function updateProfile(){
+  var u=state.user;if(!u)return;
+  var init=u.name?u.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase():'SL';
+  document.getElementById('prof-avatar').textContent=init;
+  document.getElementById('prof-name').textContent=u.name||'StyleLex';
+  document.getElementById('prof-email').textContent=u.email||'Guest';
+}
+function updateProfileStats(){
+  document.getElementById('stat-saved').textContent=state.saved.size;
+  document.getElementById('stat-chats').textContent=state.chatCount;
+}
+
+/* AI */
+var aiR={
+  courtroom:'For your courtroom hearing: The Verdict or Dark Authority. Dark blazer, tailored trousers, max 7cm heel. Swiss and German courts are conservative — your outfit must not distract from your arguments. Navy and black are your power colours. No statement jewellery. Clean leather bag, closed toe.',
+  board:'For a board presentation: The Executive or Minimal Power. Structure signals authority. A tailored blazer, a clean bottom, a quality bag. No prints. Grey or navy for credibility, ivory if you want to project openness. The Room should remember what you said, not what you wore.',
+  client:'For a client meeting: The Counsel or First Chair. Approachable but sharp. A longcoat over clean basics, or a structured blazer with a quality bag. Warm tones build trust — camel, ivory, soft grey. The Bottega Jodie signals taste without effort.',
+  event:'For a work event or gala: After Verdict or Kronenhalle. Midi length is always right in Switzerland — elegant without overdressed. A quality fabric does the work. Minimal jewellery. One statement piece maximum.',
+  travel:'For business travel: In Transit or Zürich–London. Wide leg trousers, cashmere layer, clean sneakers. Arrives polished, survives 6 hours. One quality carry-on. Veja or Common Projects. Never a rolling suitcase in the cabin.',
+  friday:'Casual Friday: Sharp Casual. Still intentional. Black Aritzia pants, Breton tee, clean sneakers. Looks effortless — isn\'t. The bag still matters.',
+};
+function initChat(){
+  document.getElementById('chat-msgs').innerHTML='';
+  addMsg('Hi. I\'m your StyleLex stylist — specialised in high-stakes dressing for lawyers, consultants, and executives. What\'s coming up?','ai');
+}
+function quickAsk(text){
+  addMsg(text,'user');state.chatCount++;
+  var l=text.toLowerCase();
+  var r='Tell me more about the context — industry, seniority of the room, and your usual style. I\'ll give you a precise recommendation.';
+  if(l.includes('court')||l.includes('hearing')||l.includes('tribunal'))r=aiR.courtroom;
+  else if(l.includes('board')||l.includes('presentation')||l.includes('senior'))r=aiR.board;
+  else if(l.includes('client')||l.includes('pitch')||l.includes('ubs')||l.includes('meeting'))r=aiR.client;
+  else if(l.includes('event')||l.includes('evening')||l.includes('gala')||l.includes('dinner'))r=aiR.event;
+  else if(l.includes('travel')||l.includes('airport')||l.includes('flight'))r=aiR.travel;
+  else if(l.includes('casual')||l.includes('friday'))r=aiR.friday;
+  showLoading();setTimeout(function(){removeLoading();addMsg(r,'ai');},1500);
+}
+function sendMsg(){var i=document.getElementById('chat-in');var t=i.value.trim();if(!t)return;i.value='';quickAsk(t);}
+function clearChat(){initChat();state.chatCount=0;}
+function addMsg(text,type){
+  var c=document.getElementById('chat-msgs');
+  var d=document.createElement('div');d.className='msg '+type;
+  var now=new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML='<div class="bubble">'+text+'</div><div class="msg-time">'+now+'</div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function showLoading(){
+  var c=document.getElementById('chat-msgs');
+  var d=document.createElement('div');d.className='msg ai';d.id='loading';
+  d.innerHTML='<div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function removeLoading(){var e=document.getElementById('loading');if(e)e.remove();}
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2000);
+}
+
+renderGrid('All');
+</script>
+</body>
+</html>
